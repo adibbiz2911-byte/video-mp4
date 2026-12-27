@@ -95,3 +95,7 @@ for i in range(9):
     X=sx.astype(int);Y=sy.astype(int);u=(sx-X)[...,None];v=(sy-Y)[...,None]
     q=(b[Y,X]*(1-u)+b[Y,X+1]*u)*(1-v)+(b[Y+1,X]*(1-u)+b[Y+1,X+1]*u)*v
     Image.fromarray(q.astype('uint8')).save(f'build/tap{i}.jpg',quality=94)
+# logo: buang latar putih (alpha daripada kegelapan), potong rapat
+q=np.asarray(R('06-logo.png')).astype(float); al=np.clip((250-q.min(2))/60,0,1)
+rgb=np.where(al[...,None]>0,(q-255*(1-al[...,None]))/np.maximum(al[...,None],.01),0).clip(0,255)
+g=Image.fromarray(np.dstack([rgb,al*255]).astype('uint8'),'RGBA'); g.crop(g.getchannel('A').point(lambda v:255*(v>60)).getbbox()).save('build/logo.png')
